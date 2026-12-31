@@ -1,8 +1,9 @@
 const luego = {}; // notas pospuestas: hasta cuándo callar
 
-function arrancaApp() {
+async function arrancaApp() {
   const c = new Component();
   c.state = { ...c.state, ...leer() };
+  await abreFotos(c.state);
   const pinta = plantilla(document.getElementById('t-panel'), document.getElementById('aqui'));
   const pintaAviso = plantilla(document.getElementById('t-aviso'), document.getElementById('aviso'));
   c.dibuja = () => { const v = c.renderVals(); pinta(v); pintaAviso(v); document.getElementById('aviso').hidden = !v.avisoVisible; };
@@ -21,6 +22,10 @@ function arrancaApp() {
   c.dibuja(); revisa();
   setInterval(revisa, 15000);
   setInterval(() => { if (c.state.foco) { c.setState({ ahora: Date.now() }); if (Date.now() >= c.state.foco.fin) revisa(); } }, 500);
+  setInterval(() => { // el carrusel pasa solo mientras se ve
+    if (c.state.vista === 'widgets' && !document.hidden && c.state.mios.some((w) => w.tipo === 'carrusel')) c.setState({ paso: c.state.paso + 1 });
+  }, 1500);
+  addEventListener('resize', () => c.pide());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) revisa(); });
   // Si está abierta en dos pestañas, las dos muestran lo mismo.
   addEventListener('storage', (e) => { if (e.key === CLAVE && e.newValue) { c.state = { ...c.state, ...leer() }; c.pide(); } });
@@ -28,13 +33,21 @@ function arrancaApp() {
 }
 
 // Instalada, o dentro de otra página: va directo a la app. En Safari enseña antes cómo instalarla.
-const instalada = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || self !== top;
-const abre = () => { document.getElementById('instala').hidden = true; document.getElementById('app').hidden = false; arrancaApp(); };
-if (instalada) abre();
-else {
-  document.getElementById('instala').hidden = false;
-  const esIphone = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  document.getElementById('desde').hidden = esIphone;
-  document.getElementById('prueba').addEventListener('click', abre, { once: true });
+const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || self !== top;
+let arrancada = false;
+function ensena(si) {
+  document.getElementById('instala').hidden = !si; document.getElementById('app').hidden = si;
+  if (!si && !arrancada) { arrancada = true; arrancaApp(); }
 }
+if (!INSTALADA) {
+  const ua = navigator.userAgent, esIphone = /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
+  document.getElementById('desde').hidden = esIphone;
+  document.getElementById('otra').hidden = !esIphone || /Safari\//.test(ua); // los navegadores de dentro de otras apps no dicen Safari
+  document.getElementById('prueba').addEventListener('click', () => ensena(false));
+  document.getElementById('enlace').addEventListener('click', (e) => {
+    const dice = (t) => { e.target.textContent = t; };
+    navigator.clipboard.writeText(location.href).then(() => dice('Copiado'), () => dice(location.href));
+  });
+}
+ensena(!INSTALADA);
 if ('serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});

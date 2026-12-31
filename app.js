@@ -1,7 +1,8 @@
 // Guarda en el teléfono, avisa mientras está abierta y une la lógica con la pantalla.
 const CLAVE = 'burbuja-iphone';
-const SE_GUARDA = ['notas', 'movs', 'habitos', 'historia', 'dia', 'avisados', 'color', 'libre', 'tuvo', 'menu', 'per', 'minutos', 'otro', 'propio', 'foco', 'meta'];
-const LISTAS = ['notas', 'movs', 'habitos'];
+const SE_GUARDA = ['notas', 'movs', 'habitos', 'historia', 'dia', 'avisados', 'color', 'libre', 'tuvo', 'menu', 'per', 'minutos', 'otro', 'propio', 'foco', 'meta',
+  'apps', 'copias', 'mios', 'wRacha', 'wPlata', 'wQue', 'wPer', 'img', 'foto', 'zoom', 'dx', 'dy'];
+const LISTAS = ['notas', 'movs', 'habitos', 'apps', 'copias', 'mios'];
 
 function leer() {
   let crudo = null;
